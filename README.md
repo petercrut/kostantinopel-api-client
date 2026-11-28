@@ -44,14 +44,17 @@ cp .env.example .env
 # Edit .env bila memakai host/kredensial lain
 ```
 
-Prioritas konfigurasi: flag CLI → environment variable → token tersimpan → default SDK.
+Prioritas konfigurasi: flag CLI → `KOSTANTINOPEL_TOKEN` → token tersimpan → `KOSTANTINOPEL_EMAIL`/`KOSTANTINOPEL_PASSWORD` → default SDK.
 
 | Variable | Fungsi |
 |---|---|
 | `KOSTANTINOPEL_BASE_URL` | Base URL API, harus termasuk `/api/v1` |
-| `KOSTANTINOPEL_TOKEN` | Bearer token; mengambil prioritas tertinggi |
-| `KOSTANTINOPEL_EMAIL` | Email untuk login/auto-login |
-| `KOSTANTINOPEL_PASSWORD` | Password untuk login/auto-login |
+| `KOSTANTINOPEL_TOKEN` | Bearer token; bila diisi, auto-login tidak dipakai |
+| `KOSTANTINOPEL_EMAIL` | Email untuk `login` dan auto-login |
+| `KOSTANTINOPEL_PASSWORD` | Password untuk `login` dan auto-login |
+| `SKIP_WRITE` | Uji smoke: `1` = read-only tanpa create/update/delete (default `0`) |
+
+File `.env` sudah disediakan dengan nilai staging demo dan tidak akan masuk image Docker (`.dockerignore`) maupun git (`.gitignore`). Untuk produksi, kosongkan `KOSTANTINOPEL_TOKEN` dan berikan token melalui secret, bukan password di file.
 
 Token hasil `login` disimpan di `~/.kostantinopel.json` dengan izin `0600`. Gunakan `--no-save` bila tidak ingin menyimpan.
 

@@ -8,6 +8,7 @@ services:
       KOSTANTINOPEL_TOKEN: ${KOSTANTINOPEL_TOKEN:-}
       KOSTANTINOPEL_EMAIL: ${KOSTANTINOPEL_EMAIL:-}
       KOSTANTINOPEL_PASSWORD: ${KOSTANTINOPEL_PASSWORD:-}
+      SKIP_WRITE: ${SKIP_WRITE:-0}
     volumes:
       # Menyimpan token hasil `login` agar tidak hilang saat container restart
       - client-state:/home/node
