@@ -53,6 +53,9 @@ Prioritas konfigurasi: flag CLI → `KOSTANTINOPEL_TOKEN` → token tersimpan �
 | `KOSTANTINOPEL_EMAIL` | Email untuk `login` dan auto-login |
 | `KOSTANTINOPEL_PASSWORD` | Password untuk `login` dan auto-login |
 | `SKIP_WRITE` | Uji smoke: `1` = read-only tanpa create/update/delete (default `0`) |
+| `PORT` | Port HTTP bridge saat `serve` (default `3000`) |
+| `HOST` | Host bind bridge (default `0.0.0.0`) |
+| `KOSTANTINOPEL_BRIDGE_TOKEN` | Token pengaman bridge; kosong = terbuka |
 
 File `.env` sudah disediakan dengan nilai staging demo dan tidak akan masuk image Docker (`.dockerignore`) maupun git (`.gitignore`). Untuk produksi, kosongkan `KOSTANTINOPEL_TOKEN` dan berikan token melalui secret, bukan password di file.
 
@@ -95,7 +98,36 @@ Opsi tambahan: `--raw` (cetak envelope lengkap), `--out FILE` (simpan hasil/CSV 
 
 Auto-login: bila belum ada token tetapi `KOSTANTINOPEL_EMAIL` dan `KOSTANTINOPEL_PASSWORD` tersedia, CLI login otomatis sebelum menjalankan perintah.
 
-## 5. Pemakaian SDK
+## 5. Mode serve (HTTP bridge)
+
+Container sekarang menjalankan `node cli.js serve` secara default (bukan lagi `--help` yang menyebabkan container langsung keluar). Bridge menyediakan:
+
+| Endpoint | Fungsi |
+|---|---|
+| `GET /healthz` | Health check tanpa autentikasi |
+| `GET /` | Informasi bridge |
+| `GET\|POST\|PATCH\|PUT\|DELETE /api/<path>?query=...` | Diteruskan ke `<BASE_URL>/<path>` memakai token SDK |
+
+Contoh:
+
+```bash
+docker compose up -d
+curl http://127.0.0.1:3000/healthz
+curl "http://127.0.0.1:3000/api/properties?perPage=5"
+curl -X POST http://127.0.0.1:3000/api/properties \
+  -H 'Content-Type: application/json' \
+  -d '{"name":"Kost Baru","type":"kost"}'
+```
+
+Response upstream diteruskan apa adanya, termasuk `{data, meta}` dan `text/csv`; status `204` tetap `204`. Bila `KOSTANTINOPEL_BRIDGE_TOKEN` diisi, setiap request `/api/*` wajib menyertakan header `Authorization: Bearer <token>` (`/healthz` tetap terbuka). Compose memetakan bridge hanya ke `127.0.0.1` secara default; ubah binding `ports` bila bridge perlu diakses dari host lain.
+
+Perintah CLI tetap bisa dijalankan di container yang sedang hidup:
+
+```bash
+docker compose exec kostantinopel-client node cli.js list rooms --status available
+```
+
+## 6. Pemakaian SDK
 
 ```js
 import { KostantinopelClient, ApiError, Enums } from './src/client.js';
@@ -151,7 +183,7 @@ npm run test:smoke
 SKIP_WRITE=1 npm run test:smoke   # hanya uji baca
 ```
 
-## 6. Deploy Docker
+## 7. Deploy Docker
 
 ```bash
 # Build image
@@ -170,17 +202,22 @@ docker run --rm \
   kostantinopel-api-client:latest list properties --perPage 5
 ```
 
-Dengan Docker Compose:
+Dengan Docker Compose (service bridge aktif terus, ada healthcheck):
 
 ```bash
+docker compose up -d --build
+docker compose ps
+docker compose logs -f kostantinopel-client
+
+# Perintah sekali jalan (override CMD serve)
 docker compose run --rm kostantinopel-client login
 docker compose run --rm kostantinopel-client list rooms --status available
 docker compose run --rm kostantinopel-client analytics export --out /home/node/laporan.csv
 ```
 
-File `.env` di-root otomatis dibaca oleh `docker compose` (lihat `.env.example`). Container berjalan sebagai user `node` (non-root).
+File `.env` di-root otomatis dibaca oleh `docker compose` (lihat `.env.example`). Image mengekspos port `3000`, menjalankan `serve` sebagai CMD, dan memiliki `HEALTHCHECK` ke `/healthz`. Container berjalan sebagai user `node` (non-root).
 
-## 7. Cakupan endpoint
+## 8. Cakupan endpoint
 
 | Modul | Method SDK | Operasi API |
 |---|---|---|
@@ -199,7 +236,7 @@ File `.env` di-root otomatis dibaca oleh `docker compose` (lihat `.env.example`)
 
 Alias `delete()` juga tersedia sebagai pasangan `remove()` pada resource yang mendukung penghapusan. Seluruh operasi dapat dipanggil lewat `client.api(path, {method, query, body})` atau CLI `call`.
 
-## 8. Catatan keamanan
+## 9. Catatan keamanan
 
 - Jangan menyimpan token/password di image Docker; gunakan environment variable atau Docker secret.
 - Akun admin demo dapat mengubah/menghapus data. Gunakan `SKIP_WRITE=1` untuk uji baca saja.

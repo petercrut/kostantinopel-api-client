@@ -9,10 +9,11 @@ import { readFile, writeFile, rm } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { KostantinopelClient, ApiError, DEFAULT_BASE_URL } from './src/client.js';
+import { startServer } from './src/server.js';
 
 const VERSION = '1.0.0';
 const TOKEN_FILE = join(homedir(), '.kostantinopel.json');
-const GLOBAL_VALUE_FLAGS = new Set(['base-url', 'token', 'email', 'password', 'out']);
+const GLOBAL_VALUE_FLAGS = new Set(['base-url', 'token', 'email', 'password', 'out', 'port', 'host']);
 const GLOBAL_BOOL_FLAGS = new Set(['help', 'version', 'no-save', 'raw']);
 const CRUD_RESOURCES = new Set([
   'properties',
@@ -42,6 +43,7 @@ CRUD (resource: ${[...CRUD_RESOURCES].join(', ')}):
   delete <resource> <id>               Hapus data
 
 Lainnya:
+  serve                         Jalankan HTTP bridge pada PORT (default 3000)
   health                        Health check (tanpa token)
   info                          Informasi sistem
   dashboard <stats|revenue|activity|occupancy|occupancy-by-property>
@@ -57,13 +59,16 @@ Opsi global:
   --email EMAIL       Email untuk auto-login
   --password PASS     Password untuk auto-login
   --out FILE          Tulis hasil (termasuk CSV) ke file
+  --port PORT         Port untuk perintah serve (default: $PORT atau 3000)
+  --host HOST         Host untuk perintah serve (default: $HOST atau 0.0.0.0)
   --raw               Cetak response envelope penuh ({status, headers, body})
   --no-save           Jangan simpan token ke ${TOKEN_FILE}
   --help, --version
 
 Variabel lingkungan:
   KOSTANTINOPEL_BASE_URL, KOSTANTINOPEL_TOKEN,
-  KOSTANTINOPEL_EMAIL, KOSTANTINOPEL_PASSWORD
+  KOSTANTINOPEL_EMAIL, KOSTANTINOPEL_PASSWORD,
+  PORT, HOST, KOSTANTINOPEL_BRIDGE_TOKEN
 
 Contoh:
   node cli.js login --email admin@kostantinopel.id --password admin123
@@ -319,15 +324,27 @@ async function main() {
   }
 
   if (!client.token && email && password) {
-    await client.login({ email, password });
-    if (!flags['no-save']) await saveToken(client.token, { email, expiresAt: client.expiresAt });
-    console.error(`Auto-login sebagai ${email}`);
+    try {
+      await client.login({ email, password });
+      if (!flags['no-save']) await saveToken(client.token, { email, expiresAt: client.expiresAt });
+      console.error(`Auto-login sebagai ${email}`);
+    } catch (error) {
+      // Untuk mode serve, bridge tetap boleh hidup dan login ulang per request.
+      if (command !== 'serve') throw error;
+      console.error(`Peringatan auto-login gagal: ${error.message}`);
+    }
   }
 
   const args = positional.slice(1);
   let result;
 
   switch (command) {
+    case 'serve':
+      await startServer(client, {
+        port: flags.port ? Number(flags.port) : undefined,
+        host: flags.host,
+      });
+      return;
     case 'me':
     case 'whoami':
       result = await client.me();

@@ -19,7 +19,8 @@
     "node": ">=20"
   },
   "scripts": {
-    "start": "node cli.js --help",
+    "start": "node cli.js serve",
+    "serve": "node cli.js serve",
     "test:smoke": "node test/smoke.mjs"
   },
   "keywords": [

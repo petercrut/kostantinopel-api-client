@@ -6,6 +6,8 @@ LABEL org.opencontainers.image.title="Kostantinopel API Client" \
 WORKDIR /app
 
 ENV NODE_ENV=production \
+    PORT=3000 \
+    HOST=0.0.0.0 \
     KOSTANTINOPEL_BASE_URL=https://kostantinopelstagging-stagging-c1nxde-103bf4-202-150-129-246.sslip.io/api/v1
 
 COPY package.json ./
@@ -16,5 +18,10 @@ RUN chmod +x cli.js
 
 USER node
 
+EXPOSE 3000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||3000)+'/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+
 ENTRYPOINT ["node", "cli.js"]
-CMD ["--help"]
+CMD ["serve"]
