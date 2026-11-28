@@ -4,8 +4,8 @@
  * memakai SDK yang sudah terautentikasi, plus /healthz untuk health check.
  *
  * Contoh:
- *   GET  http://localhost:3000/api/properties?perPage=5
- *   POST http://localhost:3000/api/properties   {"name":"Kost Baru","type":"kost"}
+ *   GET  http://localhost:3001/api/properties?perPage=5
+ *   POST http://localhost:3001/api/properties   {"name":"Kost Baru","type":"kost"}
  */
 
 import http from 'node:http';
@@ -132,7 +132,7 @@ export function createBridgeServer(client, options = {}) {
 
 /** Jalankan bridge dan tunggu hingga siap menerima koneksi. */
 export async function startServer(client, options = {}) {
-  const port = Number(options.port ?? process.env.PORT ?? 3000);
+  const port = Number(options.port ?? process.env.PORT ?? 3001);
   const host = options.host || process.env.HOST || '0.0.0.0';
   const bridgeToken = options.bridgeToken ?? process.env.KOSTANTINOPEL_BRIDGE_TOKEN ?? null;
 

@@ -53,7 +53,7 @@ Prioritas konfigurasi: flag CLI → `KOSTANTINOPEL_TOKEN` → token tersimpan �
 | `KOSTANTINOPEL_EMAIL` | Email untuk `login` dan auto-login |
 | `KOSTANTINOPEL_PASSWORD` | Password untuk `login` dan auto-login |
 | `SKIP_WRITE` | Uji smoke: `1` = read-only tanpa create/update/delete (default `0`) |
-| `PORT` | Port HTTP bridge saat `serve` (default `3000`) |
+| `PORT` | Port HTTP bridge saat `serve` (default `3001`) |
 | `HOST` | Host bind bridge (default `0.0.0.0`) |
 | `KOSTANTINOPEL_BRIDGE_TOKEN` | Token pengaman bridge; kosong = terbuka |
 
@@ -112,9 +112,9 @@ Contoh:
 
 ```bash
 docker compose up -d
-curl http://127.0.0.1:3000/healthz
-curl "http://127.0.0.1:3000/api/properties?perPage=5"
-curl -X POST http://127.0.0.1:3000/api/properties \
+curl http://127.0.0.1:3001/healthz
+curl "http://127.0.0.1:3001/api/properties?perPage=5"
+curl -X POST http://127.0.0.1:3001/api/properties \
   -H 'Content-Type: application/json' \
   -d '{"name":"Kost Baru","type":"kost"}'
 ```
@@ -215,7 +215,7 @@ docker compose run --rm kostantinopel-client list rooms --status available
 docker compose run --rm kostantinopel-client analytics export --out /home/node/laporan.csv
 ```
 
-File `.env` di-root otomatis dibaca oleh `docker compose` (lihat `.env.example`). Image mengekspos port `3000`, menjalankan `serve` sebagai CMD, dan memiliki `HEALTHCHECK` ke `/healthz`. Container berjalan sebagai user `node` (non-root).
+File `.env` di-root otomatis dibaca oleh `docker compose` (lihat `.env.example`). Image mengekspos port `3001`, menjalankan `serve` sebagai CMD, dan memiliki `HEALTHCHECK` ke `/healthz`. Container berjalan sebagai user `node` (non-root).
 
 ## 8. Cakupan endpoint
 

@@ -43,7 +43,7 @@ CRUD (resource: ${[...CRUD_RESOURCES].join(', ')}):
   delete <resource> <id>               Hapus data
 
 Lainnya:
-  serve                         Jalankan HTTP bridge pada PORT (default 3000)
+  serve                         Jalankan HTTP bridge pada PORT (default 3001)
   health                        Health check (tanpa token)
   info                          Informasi sistem
   dashboard <stats|revenue|activity|occupancy|occupancy-by-property>
@@ -59,7 +59,7 @@ Opsi global:
   --email EMAIL       Email untuk auto-login
   --password PASS     Password untuk auto-login
   --out FILE          Tulis hasil (termasuk CSV) ke file
-  --port PORT         Port untuk perintah serve (default: $PORT atau 3000)
+  --port PORT         Port untuk perintah serve (default: $PORT atau 3001)
   --host HOST         Host untuk perintah serve (default: $HOST atau 0.0.0.0)
   --raw               Cetak response envelope penuh ({status, headers, body})
   --no-save           Jangan simpan token ke ${TOKEN_FILE}
