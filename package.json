@@ -1,0 +1,33 @@
+{
+  "name": "kostantinopel-api-client",
+  "version": "1.0.0",
+  "description": "SDK + CLI Node.js untuk API Kostantinopel (OpenAPI 3.0.3), siap dijalankan di Docker.",
+  "type": "module",
+  "main": "src/client.js",
+  "exports": {
+    ".": "./src/client.js"
+  },
+  "bin": {
+    "kostantinopel": "./cli.js"
+  },
+  "files": [
+    "src/",
+    "cli.js",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node cli.js --help",
+    "test:smoke": "node test/smoke.mjs"
+  },
+  "keywords": [
+    "kostantinopel",
+    "api-client",
+    "rest",
+    "openapi",
+    "docker"
+  ],
+  "license": "MIT"
+}

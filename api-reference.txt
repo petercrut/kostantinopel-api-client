@@ -1,0 +1,148 @@
+﻿=== SCHEMAS (name | required | enums/props) ===
+Error | req:error | enum: | props:error
+FieldError | req:- | enum: | props:field,message
+Meta | req:- | enum: | props:page,perPage,total,totalPages
+User | req:id,name,email,role | enum: | props:id,name,email,role,tenantId,createdAt
+Role | req:- | enum:SELF=[admin|tenant] | props:
+LoginRequest | req:email,password | enum: | props:email,password
+LoginResult | req:token,expiresAt,user | enum: | props:token,expiresAt,user
+RegisterRequest | req:email,password,role | enum: | props:name,email,password,role
+ProfileUpdate | req:- | enum: | props:name,email
+PasswordChange | req:currentPassword,newPassword | enum: | props:currentPassword,newPassword
+PropertyType | req:- | enum:SELF=[kost|kontrakan|apartemen|hotel] | props:
+Property | req:id,name,type | enum: | props:id,name,type,address,phone,notes,createdAt
+PropertyInput | req:name | enum: | props:name,type,address,phone,notes
+PropertyUpdate | req:- | enum: | props:name,type,address,phone,notes
+PropertySummary | req:- | enum: | props:propertyId,name,totalRooms,occupied,available,maintenance,occupancyRate
+RoomStatus | req:- | enum:SELF=[available|maintenance] | props:
+RoomEffectiveStatus | req:- | enum:SELF=[available|occupied|maintenance] | props:
+Room | req:id,propertyId,number | enum: | props:id,propertyId,number,type,capacity,priceDaily,priceMonthly,facilities,status,effectiveStatus,createdAt
+RoomInput | req:propertyId,number | enum: | props:propertyId,number,type,capacity,priceDaily,priceMonthly,facilities,status
+RoomUpdate | req:- | enum: | props:propertyId,number,type,capacity,priceDaily,priceMonthly,facilities,status
+RoomAvailability | req:- | enum: | props:roomId,from,to,available,effectiveStatus,reason
+TenantStatus | req:- | enum:SELF=[active|inactive] | props:
+Tenant | req:id,name,roomId,status | enum:gender=[Laki-laki|Perempuan] | props:id,name,phone,idNumber,email,address,birthDate,gender,occupation,emergencyName,emergencyPhone,propertyId,roomId,startDate,endDate,status,note,loginAccount,createdAt
+TenantAccount | req:- | enum:role=[tenant] | props:id,tenantId,name,email,role,createdAt
+TenantInput | req:name,roomId,startDate | enum:gender=[Laki-laki|Perempuan] | props:name,roomId,startDate,endDate,phone,idNumber,email,address,birthDate,gender,occupation,emergencyName,emergencyPhone,note,amount
+TenantUpdate | req:- | enum:gender=[Laki-laki|Perempuan] | props:name,roomId,propertyId,startDate,endDate,phone,idNumber,email,address,birthDate,gender,occupation,emergencyName,emergencyPhone,note
+TenantIdentityUpdate | req:- | enum:gender=[Laki-laki|Perempuan] | props:name,phone,idNumber,email,address,birthDate,gender,occupation,emergencyName,emergencyPhone
+TenantAccountCreate | req:email,password | enum: | props:email,password
+PasswordReset | req:password | enum: | props:password
+RentType | req:- | enum:SELF=[harian|mingguan|bulanan] | props:
+BookingStatus | req:- | enum:SELF=[pending|confirmed|checkin|checkedout|cancelled] | props:
+Booking | req:id,code,roomId,status | enum:unitLabel=[malam|minggu|bulan] | props:id,code,tenantId,guestName,guestPhone,propertyId,roomId,checkIn,checkOut,rentType,days,units,unitLabel,total,status,notes,createdAt
+BookingInput | req:roomId,guestName,checkIn,checkOut,rentType | enum: | props:roomId,guestName,guestPhone,checkIn,checkOut,rentType,notes
+BookingUpdate | req:- | enum: | props:guestName,guestPhone,checkIn,checkOut,rentType,notes
+BookingQuoteRequest | req:roomId,checkIn,checkOut,rentType | enum: | props:roomId,checkIn,checkOut,rentType
+BookingQuote | req:- | enum:unitLabel=[malam|minggu|bulan] | props:roomId,checkIn,checkOut,rentType,days,units,unitLabel,total
+BookingStatusUpdate | req:status | enum: | props:status
+InvoiceEffectiveStatus | req:- | enum:SELF=[unpaid|late|paid] | props:
+PaymentMethod | req:- | enum:SELF=[Tunai|Transfer|QRIS|Kartu Debit] | props:
+Invoice | req:id,code,description,amount,status | enum:status=[unpaid|paid]; paidVia=[admin|tenant] | props:id,code,bookingId,tenantId,propertyId,roomId,description,amount,dueDate,status,effectiveStatus,paidAt,method,paidVia,createdAt
+InvoiceInput | req:amount | enum: | props:description,amount,dueDate,tenantId,bookingId,roomId,propertyId
+InvoiceUpdate | req:- | enum: | props:description,amount,dueDate
+InvoicePayment | req:method | enum:paidVia=[admin|tenant] | props:method,paidAt,paidVia
+InvoiceSummary | req:- | enum: | props:paidTotal,unpaidTotal,lateTotal,paidThisMonth
+RequestCategory | req:- | enum:SELF=[perbaikan|kebersihan|keamanan|keluhan|lainnya] | props:
+RequestStatus | req:- | enum:SELF=[open|in_progress|done|rejected] | props:
+RequestPriority | req:- | enum:SELF=[low|normal|high] | props:
+Request | req:id,code,title,status | enum: | props:id,code,tenantId,propertyId,roomId,category,priority,title,description,status,response,createdAt,updatedAt,respondedAt,resolvedAt
+RequestInput | req:title,description | enum: | props:tenantId,category,priority,title,description,status
+RequestUpdate | req:- | enum: | props:category,priority,title,description,status,response
+RequestResponseInput | req:status,response | enum: | props:status,response
+Announcement | req:id,title,body | enum: | props:id,title,body,propertyId,pinned,author,createdAt
+AnnouncementInput | req:title,body | enum: | props:title,body,propertyId,pinned,author
+AnnouncementUpdate | req:- | enum: | props:title,body,propertyId,pinned
+AnnouncementPin | req:pinned | enum: | props:pinned
+DashboardStats | req:- | enum: | props:properties,roomsTotal,roomsOccupied,occupancyRate,revenueThisMonth,outstanding,late,activeTenants,pendingBookings,inHouse,arrivals,departures,openRequests,newRequests,announcements
+OccupancyStats | req:- | enum: | props:total,occupied,available,maintenance,rate
+OccupancyByProperty | req:- | enum: | props:id,name,type,total,occupied,available,rate
+RevenuePoint | req:- | enum: | props:key,label,total
+RevenueReport | req:- | enum:groupBy=[month|property|method] | props:from,to,groupBy,total,points
+ActivityItem | req:- | enum:type=[invoice|booking] | props:type,createdAt,title,status,amount
+PortalSummary | req:- | enum: | props:tenant,property,room,outstanding,unpaidCount,nextDueDate,activeRequests,latestAnnouncements
+PortalRoom | req:- | enum: | props:tenant,property,room,active
+Health | req:- | enum: | props:status,time,version
+SystemInfo | req:- | enum: | props:version,seededAt,storageBytes,storageKb,counts
+Backup | req:users,properties | enum: | props:users,properties,rooms,tenants,bookings,invoices,requests,announcements
+
+=== OPERATIONS ===
+POST /auth/login | id=login | params: | body:LoginRequest | ok:200 | Masuk dan dapatkan token
+POST /auth/register | id=register | params: | body:RegisterRequest | ok:201 | Registrasi akun admin atau aktivasi akun penyewa
+POST /auth/logout | id=logout | params: | body:- | ok:204 | Akhiri sesi
+GET /auth/me | id=getCurrentUser | params: | body:- | ok:200 | Data pengguna yang sedang masuk
+PATCH /auth/profile | id=updateProfile | params: | body:ProfileUpdate | ok:200 | Perbarui profil sendiri
+POST /auth/change-password | id=changePassword | params: | body:PasswordChange | ok:204 | Ubah password sendiri
+GET /dashboard/stats | id=getDashboardStats | params: | body:- | ok:200 | Statistik ringkas dashboard
+GET /dashboard/revenue | id=getRevenueTrend | params:months:query | body:- | ok:200 | Tren pendapatan beberapa bulan terakhir
+GET /dashboard/activity | id=getRecentActivity | params:limit:query | body:- | ok:200 | Aktivitas terbaru (tagihan & booking)
+GET /dashboard/occupancy | id=getOccupancy | params: | body:- | ok:200 | Ringkasan okupansi seluruh kamar
+GET /dashboard/occupancy/by-property | id=getOccupancyByProperty | params: | body:- | ok:200 | Okupansi per properti
+GET /properties | id=listProperties | params:Search,type:query,Page,PerPage,Sort | body:- | ok:200 | Daftar properti
+POST /properties | id=createProperty | params: | body:PropertyInput | ok:201 | Tambah properti
+GET /properties/{id} | id=getProperty | params: | body:- | ok:200 | Detail properti
+PATCH /properties/{id} | id=updateProperty | params: | body:PropertyUpdate | ok:200 | Perbarui properti
+DELETE /properties/{id} | id=deleteProperty | params: | body:- | ok:204 | Hapus properti
+GET /properties/{id}/rooms | id=listPropertyRooms | params: | body:- | ok:200 | Daftar kamar dalam properti
+GET /properties/{id}/summary | id=getPropertySummary | params: | body:- | ok:200 | Ringkasan properti
+GET /rooms | id=listRooms | params:PropertyIdQuery,status:query,type:query,Search,Page,PerPage,Sort | body:- | ok:200 | Daftar kamar
+POST /rooms | id=createRoom | params: | body:RoomInput | ok:201 | Tambah kamar
+GET /rooms/{id} | id=getRoom | params: | body:- | ok:200 | Detail kamar
+PATCH /rooms/{id} | id=updateRoom | params: | body:RoomUpdate | ok:200 | Perbarui kamar
+DELETE /rooms/{id} | id=deleteRoom | params: | body:- | ok:204 | Hapus kamar
+GET /rooms/{id}/availability | id=checkRoomAvailability | params:from:query!,to:query! | body:- | ok:200 | Cek ketersediaan kamar pada periode tertentu
+GET /rooms/{id}/tenants | id=listRoomTenants | params: | body:- | ok:200 | Penyewa aktif di kamar
+GET /tenants | id=listTenants | params:PropertyIdQuery,status:query,Search,Page,PerPage,Sort | body:- | ok:200 | Daftar penyewa
+POST /tenants | id=createTenant | params: | body:TenantInput | ok:201 | Tambah penyewa
+GET /tenants/{id} | id=getTenant | params: | body:- | ok:200 | Detail penyewa
+PATCH /tenants/{id} | id=updateTenant | params: | body:TenantUpdate | ok:200 | Perbarui data penyewa
+DELETE /tenants/{id} | id=deleteTenant | params: | body:- | ok:204 | Hapus penyewa
+POST /tenants/{id}/end-tenancy | id=endTenancy | params: | body:- | ok:200 | Akhiri masa sewa
+POST /tenants/{id}/account | id=createTenantAccount | params: | body:TenantAccountCreate | ok:201 | Buat akun login penyewa
+DELETE /tenants/{id}/account | id=deleteTenantAccount | params: | body:- | ok:204 | Hapus akun login penyewa
+PATCH /tenants/{id}/account/password | id=resetTenantPassword | params: | body:PasswordReset | ok:204 | Reset password akun penyewa
+GET /tenants/{id}/invoices | id=listTenantInvoices | params: | body:- | ok:200 | Tagihan milik penyewa
+GET /tenants/{id}/requests | id=listTenantRequests | params: | body:- | ok:200 | Laporan milik penyewa
+PATCH /tenants/{id}/identity | id=updateTenantIdentity | params: | body:TenantIdentityUpdate | ok:200 | Perbarui identitas penyewa
+GET /bookings | id=listBookings | params:status:query,PropertyIdQuery,roomId:query,from:query,to:query,Search,Page,PerPage,Sort | body:- | ok:200 | Daftar booking
+POST /bookings | id=createBooking | params: | body:BookingInput | ok:201 | Buat booking
+POST /bookings/quote | id=quoteBooking | params: | body:BookingQuoteRequest | ok:200 | Hitung total booking tanpa menyimpan
+GET /bookings/{id} | id=getBooking | params: | body:- | ok:200 | Detail booking
+PATCH /bookings/{id} | id=updateBooking | params: | body:BookingUpdate | ok:200 | Perbarui booking
+DELETE /bookings/{id} | id=deleteBooking | params: | body:- | ok:204 | Hapus booking
+PATCH /bookings/{id}/status | id=updateBookingStatus | params: | body:BookingStatusUpdate | ok:200 | Ubah status booking
+GET /invoices | id=listInvoices | params:status:query,PropertyIdQuery,tenantId:query,bookingId:query,Search,Page,PerPage,Sort | body:- | ok:200 | Daftar tagihan
+POST /invoices | id=createInvoice | params: | body:InvoiceInput | ok:201 | Buat tagihan manual
+GET /invoices/summary | id=getInvoiceSummary | params: | body:- | ok:200 | Ringkasan total tagihan
+GET /invoices/{id} | id=getInvoice | params: | body:- | ok:200 | Detail tagihan
+PATCH /invoices/{id} | id=updateInvoice | params: | body:InvoiceUpdate | ok:200 | Perbarui tagihan
+POST /invoices/{id}/payment | id=payInvoice | params: | body:InvoicePayment | ok:200 | Catat pembayaran tagihan
+GET /requests | id=listRequests | params:status:query,category:query,priority:query,PropertyIdQuery,tenantId:query,Search,Page,PerPage | body:- | ok:200 | Daftar laporan
+POST /requests | id=createRequest | params: | body:RequestInput | ok:201 | Buat laporan
+GET /requests/{id} | id=getRequest | params: | body:- | ok:200 | Detail laporan
+PATCH /requests/{id} | id=updateRequest | params: | body:RequestUpdate | ok:200 | Perbarui laporan
+DELETE /requests/{id} | id=deleteRequest | params: | body:- | ok:204 | Hapus laporan
+POST /requests/{id}/response | id=respondToRequest | params: | body:RequestResponseInput | ok:200 | Tanggapi laporan
+GET /announcements | id=listAnnouncements | params:PropertyIdQuery,pinned:query,Page,PerPage | body:- | ok:200 | Daftar pengumuman
+POST /announcements | id=createAnnouncement | params: | body:AnnouncementInput | ok:201 | Buat pengumuman
+GET /announcements/{id} | id=getAnnouncement | params: | body:- | ok:200 | Detail pengumuman
+PATCH /announcements/{id} | id=updateAnnouncement | params: | body:AnnouncementUpdate | ok:200 | Perbarui pengumuman
+DELETE /announcements/{id} | id=deleteAnnouncement | params: | body:- | ok:204 | Hapus pengumuman
+PATCH /announcements/{id}/pin | id=pinAnnouncement | params: | body:AnnouncementPin | ok:200 | Sematkan atau lepas sematan
+GET /analytics/occupancy | id=getAnalyticsOccupancy | params: | body:- | ok:200 | Okupansi seluruh kamar
+GET /analytics/occupancy/by-property | id=getAnalyticsOccupancyByProperty | params: | body:- | ok:200 | Okupansi per properti
+GET /analytics/revenue | id=getRevenueReport | params:from:query,to:query,PropertyIdQuery,groupBy:query | body:- | ok:200 | Rekap pendapatan per periode
+GET /analytics/revenue/export | id=exportRevenue | params:format:query,from:query,to:query,PropertyIdQuery | body:- | ok:200 | Ekspor pendapatan
+GET /portal/summary | id=getPortalSummary | params: | body:- | ok:200 | Ringkasan portal penyewa
+GET /portal/room | id=getPortalRoom | params: | body:- | ok:200 | Detail kamar saya
+GET /portal/invoices | id=getPortalInvoices | params:status:query | body:- | ok:200 | Tagihan saya
+POST /portal/invoices/{id}/payment | id=payPortalInvoice | params: | body:InvoicePayment | ok:200 | Catat pembayaran tagihan saya
+GET /portal/requests | id=getPortalRequests | params: | body:- | ok:200 | Laporan saya
+POST /portal/requests | id=createPortalRequest | params: | body:RequestInput | ok:201 | Buat laporan baru
+GET /portal/announcements | id=getPortalAnnouncements | params: | body:- | ok:200 | Pengumuman untuk saya
+PATCH /portal/identity | id=updatePortalIdentity | params: | body:TenantIdentityUpdate | ok:200 | Perbarui identitas saya
+GET /health | id=getHealth | params: | body:- | ok:200 | Health check
+GET /system/info | id=getSystemInfo | params: | body:- | ok:200 | Informasi aplikasi & penyimpanan
+GET /system/backup | id=exportBackup | params: | body:- | ok:200 | Unduh cadangan data lengkap
+POST /system/restore | id=restoreBackup | params: | body:Backup | ok:204 | Pulihkan data dari cadangan
+POST /system/reset | id=resetDemoData | params: | body:- | ok:204 | Reset ke data demo

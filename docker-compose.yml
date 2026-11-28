@@ -1,0 +1,16 @@
+services:
+  kostantinopel-client:
+    build: .
+    image: kostantinopel-api-client:latest
+    container_name: kostantinopel-client
+    environment:
+      KOSTANTINOPEL_BASE_URL: ${KOSTANTINOPEL_BASE_URL:-https://kostantinopelstagging-stagging-c1nxde-103bf4-202-150-129-246.sslip.io/api/v1}
+      KOSTANTINOPEL_TOKEN: ${KOSTANTINOPEL_TOKEN:-}
+      KOSTANTINOPEL_EMAIL: ${KOSTANTINOPEL_EMAIL:-}
+      KOSTANTINOPEL_PASSWORD: ${KOSTANTINOPEL_PASSWORD:-}
+    volumes:
+      # Menyimpan token hasil `login` agar tidak hilang saat container restart
+      - client-state:/home/node
+
+volumes:
+  client-state:
